@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  template:
+    spec:
+      containers:
+        - name: migrate
+          image: satubinha-img-migrate:1-0 
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              export FLYWAY_USER=$DB_USER &&
+              export FLYWAY_URL=jdbc:postgresql://db:5432/$DB_NAME &&
+              export FLYWAY_PASSWORD=$DB_PASSWORD &&
+              /flyway/flyway migrate
+          envFrom:
+            - secretRef:
+                name: db-secret
+      restartPolicy: Never
