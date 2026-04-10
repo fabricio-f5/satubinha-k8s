@@ -19,6 +19,6 @@ const pool = new Pool({
 });
 
 const app = createApp(pool);
-app.listen(process.env.API_PORT || 4000, () =>
+app.listen(4000,"0.0.0.0", () =>
   console.log("API rodando na porta 4000")
 );
