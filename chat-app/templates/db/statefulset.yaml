@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: chat-db
+  labels:
+    {{ include "chat.labels" . | nindent 4 }}
+
+spec:
+  serviceName: "chat-db"
+  replicas: {{ .Values.db.replicas }}
+
+  selector:
+    matchLabels:
+      app: chat-db
+
+  template:
+    metadata:
+      labels:
+        app: chat-db
+        {{ include "chat.labels" . | nindent 8 }}
+
+    spec:
+      containers:
+        - name: chat-db
+          image: "{{ .Values.db.image }}:{{ .Values.db.tag }}"
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+
+          ports:
+            - containerPort: {{ .Values.db.port }}
+
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: chat-db-secret
+                  key: db_user
+
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: chat-db-secret
+                  key: db_password
+
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: chat-db-secret
+                  key: db_name
+
+          resources:
+{{ toYaml .Values.db.resources | nindent 12 }}
+
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

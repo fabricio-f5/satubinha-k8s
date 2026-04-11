@@ -1,0 +1,12 @@
+global:
+  environment: dev
+
+api:
+  replicas: 1
+  tag: dev
+
+front:
+  replicas: 1
+  tag: dev
+
+imagePullPolicy: Always
