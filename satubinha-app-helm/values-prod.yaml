@@ -1,12 +1,12 @@
 global:
-  environment: dev
+  environment: prod
 
-imagePullPolicy: IfNotPresent
+imagePullPolicy: Always
 
 api:
   image: satubinha-app-api
-  tag: 1.0
-  replicas: 1
+  tag: "1.0"
+  replicas: 2
   port: 4000
   resources:
     limits:
@@ -18,9 +18,10 @@ api:
 
 front:
   image: satubinha-app-front
-  tag: 1.0
-  replicas: 1
+  tag: "1.0"
+  replicas: 2
   port: 80
+  targetPort: 8080
   resources:
     limits:
       cpu: "500m"
@@ -32,14 +33,13 @@ front:
 db:
   enabled: true
   image: satubinha-app-db
-  tag: 1.0
+  tag: "1.0"
   replicas: 1
-  port: 5432
   database: satubinha
-  secretName: chat-db-secret
   user: postgres
-  password: "xxxxxx"
-  resources:  
+  port: 5432
+  password: ""  # Fornecer via: --set db.password=<senha> ou external secret
+  resources:
     limits:
       cpu: "500m"
       memory: "256Mi"
@@ -49,7 +49,7 @@ db:
 
 migrate:
   image: satubinha-app-migrate
-  tag: 1.0
+  tag: "1.0"
   resources:
     limits:
       cpu: "300m"
@@ -57,5 +57,3 @@ migrate:
     requests:
       cpu: "100m"
       memory: "64Mi"
-  
-  

@@ -1,5 +1,5 @@
 apiVersion: v2  
-name: chat-app
+name: satubinha-app-helm
 description: Aplicação com API, Front, DB e Migration Job.
 type: application
 version: 1.0.0

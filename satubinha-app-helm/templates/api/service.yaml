@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: chat-api
+  name: api
   labels:
     {{ include "chat.labels" . | nindent 4 }}
 
@@ -9,7 +9,7 @@ spec:
   type: ClusterIP
 
   selector:
-    app: chat-api
+    app: api
 
   ports:
     - name: http

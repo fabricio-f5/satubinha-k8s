@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: chat-api
+  name: api
   labels:
     {{ include "chat.labels" . | nindent 4 }}
 
@@ -10,17 +10,16 @@ spec:
 
   selector:
     matchLabels:
-      app: chat-api
+      app: api
 
   template:
     metadata:
       labels:
-        app: chat-api
-        {{ include "chat.labels" . | nindent 8 }}
+        app: api
 
     spec:
       containers:
-        - name: chat-api
+        - name: api
           image: "{{ .Values.api.image }}:{{ .Values.api.tag }}"
           imagePullPolicy: {{ .Values.imagePullPolicy }}
 
@@ -30,23 +29,26 @@ spec:
 
           env:
             - name: DB_HOST
-              value: "chat-db"
+              value: "db"
             - name: DB_PORT
-              value: "{{ .Values.db.port }}"
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db_port
             - name: DB_USER
               valueFrom:
                 secretKeyRef:
-                  name: chat-db-secret
+                  name: db-secret
                   key: db_user
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: chat-db-secret
+                  name: db-secret
                   key: db_password
             - name: DB_NAME
               valueFrom:
                 secretKeyRef:
-                  name: chat-db-secret
+                  name: db-secret
                   key: db_name
 
           resources:
@@ -55,13 +57,13 @@ spec:
           readinessProbe:
             httpGet:
               path: /health
-              port: http
+              port: {{ .Values.api.port }}
             initialDelaySeconds: 5
             periodSeconds: 10
 
           livenessProbe:
             httpGet:
               path: /health
-              port: http
+              port: {{ .Values.api.port }}
             initialDelaySeconds: 15
             periodSeconds: 20
