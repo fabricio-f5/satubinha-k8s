@@ -1,0 +1,59 @@
+global:
+  environment: prod
+
+imagePullPolicy: Always
+
+api:
+  image: satubinha-app-api
+  tag: "1.0"
+  replicas: 2
+  port: 4000
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+    requests:
+      cpu: "250m"
+      memory: "128Mi"
+
+front:
+  image: satubinha-app-front
+  tag: "1.0"
+  replicas: 2
+  port: 80
+  targetPort: 8080
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+    requests:
+      cpu: "250m"
+      memory: "128Mi"
+
+db:
+  enabled: true
+  image: satubinha-app-db
+  tag: "1.0"
+  replicas: 1
+  database: satubinha
+  user: postgres
+  port: 5432
+  password: ""  # Fornecer via: --set db.password=<senha> ou external secret
+  resources:
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+    requests:
+      cpu: "250m"
+      memory: "128Mi"
+
+migrate:
+  image: satubinha-app-migrate
+  tag: "1.0"
+  resources:
+    limits:
+      cpu: "300m"
+      memory: "128Mi"
+    requests:
+      cpu: "100m"
+      memory: "64Mi"

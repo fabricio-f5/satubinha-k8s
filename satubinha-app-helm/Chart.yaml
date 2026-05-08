@@ -1,0 +1,9 @@
+apiVersion: v2  
+name: satubinha-app-helm
+description: Aplicação com API, Front, DB e Migration Job.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: Fabrício Peloso
+    email: fabriciopeloso1@gmail.com

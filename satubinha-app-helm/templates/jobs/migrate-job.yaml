@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+  labels:
+    {{- include "chat.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": post-install,post-upgrade
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 5
+  template:
+    metadata:   
+      labels:
+        {{- include "chat.labels" . | nindent 8 }}
+    spec: 
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: "{{ .Values.migrate.image }}:{{ .Values.migrate.tag }}"
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          env:
+            - name: FLYWAY_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db_user
+            - name: FLYWAY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: db_password
+            - name: FLYWAY_URL
+              value: "jdbc:postgresql://db:{{ .Values.db.port }}/{{ .Values.db.database }}"
+          command: ["/flyway/flyway", "migrate"]
+          
+              

@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: front
+  labels:
+    {{ include "chat.labels" . | nindent 4 }}
+
+spec:
+  replicas: {{ .Values.front.replicas }}
+
+  selector:
+    matchLabels:
+      app: front
+
+  template:
+    metadata:
+      labels:
+        app: front
+        {{ include "chat.labels" . | nindent 8 }}
+
+    spec:
+      containers:
+        - name: front
+          image: "{{ .Values.front.image }}:{{ .Values.front.tag }}"
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+
+          ports:
+            - name: http
+              containerPort: {{ .Values.front.targetPort }}
+
+          resources:
+{{ toYaml .Values.front.resources | nindent 12 }}
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.front.targetPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
